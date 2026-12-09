@@ -75,7 +75,7 @@ Canonical: ${origin}/.well-known/security.txt
     ],
   }, null, 2) + '\n', ['app-meta'], 'Link it with `<link rel="manifest" href="/site.webmanifest">` and export the two icon sizes from your logo.');
 
-  add('og-image.svg', ogImage(name, report.description || '', hostOf(origin)), ['og-image'], 'Export to a 1200x630 PNG (golive kit --png does it if Playwright is installed), upload, and point og:image at the absolute URL.');
+  add('og-image.svg', ogImage(name, report.description || '', hostOf(origin)), ['og-image'], 'Social networks do not show SVG previews: export it to a 1200x630 PNG (golive kit --png does it with your Chrome or Edge), upload og-image.png, and point og:image at its absolute URL.');
 
   add('head-snippet.html', headSnippet({ name, desc, origin }), ['og-tags', 'twitter-card', 'meta-description', 'canonical', 'viewport', 'favicon', 'touch-icon', 'app-meta', 'structured-data'], 'Paste into `<head>` and fill the brackets.');
 

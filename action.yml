@@ -52,6 +52,9 @@ outputs:
   verdict:
     description: 'GO, CAUTION or NO-GO'
     value: ${{ steps.scan.outputs.verdict }}
+  report:
+    description: 'Path to the full JSON report'
+    value: ${{ steps.scan.outputs.report }}
 
 runs:
   using: 'composite'
@@ -81,17 +84,26 @@ runs:
         CONFIG: ${{ inputs.config }}
         NO_COLOR: '1'
       run: |
+        # Reports go to the runner's temp folder, so they never end up in your checkout.
+        OUT="${RUNNER_TEMP:-.}"
         # --min-score 0 here: the scan step always writes the report; the last step decides pass or fail.
-        ARGS=(--max-links "$MAX_LINKS" --md --out golive-report.json --min-score 0)
+        ARGS=(--max-links "$MAX_LINKS" --md --out "$OUT/golive-report.json" --min-score 0)
         if [ -n "$PROFILE" ]; then ARGS+=(--profile "$PROFILE"); fi
         if [ -n "$CONFIG" ]; then ARGS+=(--config "$CONFIG"); fi
-        node "$GITHUB_ACTION_PATH/bin/golive.js" "$TARGET" "${ARGS[@]}" > golive-report.md
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/golive.js" "$TARGET" "${ARGS[@]}" > "$OUT/golive-report.md"
+        CODE=$?
+        set -e
+        if [ "$CODE" -ne 0 ]; then
+          echo "::error::golive could not scan $TARGET (exit $CODE). The reason is in the log above."
+          exit "$CODE"
+        fi
         node -e '
-          const r = require("./golive-report.json");
           const fs = require("fs");
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `score=${r.score}\ngrade=${r.grade}\nverdict=${r.verdict}\n`);
-        '
-        cat golive-report.md >> "$GITHUB_STEP_SUMMARY"
+          const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `score=${r.score}\ngrade=${r.grade}\nverdict=${r.verdict}\nreport=${process.argv[1]}\n`);
+        ' "$OUT/golive-report.json"
+        cat "$OUT/golive-report.md" >> "$GITHUB_STEP_SUMMARY"
 
     - if: ${{ inputs.comment == 'true' && (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
       shell: bash
@@ -99,15 +111,16 @@ runs:
         GH_TOKEN: ${{ inputs.github-token }}
         GH_REPO: ${{ github.repository }}
         PR: ${{ github.event.pull_request.number }}
+        REPORT: ${{ runner.temp }}/golive-report.md
       run: |
         # Update golive's own comment (found by its hidden marker) instead of adding a new one each push.
         ID=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
           --jq '[.[] | select(.body | contains("<!-- golive-report -->"))] | last | .id // empty' 2>/dev/null | tail -n 1)
         if [ -n "$ID" ]; then
-          gh api -X PATCH "repos/$GH_REPO/issues/comments/$ID" -F body=@golive-report.md > /dev/null \
+          gh api -X PATCH "repos/$GH_REPO/issues/comments/$ID" -F "body=@$REPORT" > /dev/null \
             || echo "::warning::golive could not update its comment (needs pull-requests: write)"
         else
-          gh pr comment "$PR" --body-file golive-report.md \
+          gh pr comment "$PR" --body-file "$REPORT" \
             || echo "::warning::golive could not comment (needs pull-requests: write)"
         fi
 
@@ -118,7 +131,7 @@ runs:
         PROFILE: ${{ inputs.profile }}
         NO_COLOR: '1'
       run: |
-        ARGS=(--out golive-card.svg --min-score 0)
+        ARGS=(--out "${RUNNER_TEMP:-.}/golive-card.svg" --min-score 0)
         if [ -n "$PROFILE" ]; then ARGS+=(--profile "$PROFILE"); fi
         node "$GITHUB_ACTION_PATH/bin/golive.js" card "$TARGET" "${ARGS[@]}"
 
@@ -126,7 +139,7 @@ runs:
       uses: actions/upload-artifact@v7
       with:
         name: golive-card
-        path: golive-card.svg
+        path: ${{ runner.temp }}/golive-card.svg
 
     - shell: bash
       env:

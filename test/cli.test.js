@@ -117,7 +117,7 @@ test('init writes config, workflow and the Claude Code hook once', () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'golive.config.json'), 'utf8'));
   assert.equal(cfg.url, 'https://acme.com');
   assert.equal(cfg.profile, 'saas');
-  assert.match(fs.readFileSync(path.join(dir, '.github/workflows/golive.yml'), 'utf8'), /aijacob\/golive@v1/);
+  assert.match(fs.readFileSync(path.join(dir, '.github/workflows/golive.yml'), 'utf8'), /aijacob\/golive@v0/);
   const settings = JSON.parse(fs.readFileSync(path.join(dir, '.claude/settings.json'), 'utf8'));
   assert.equal(settings.hooks.Stop.length, 1);
   golive(['init', '--hook'], { cwd: dir });

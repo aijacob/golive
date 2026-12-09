@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createFetcher } from './fetcher.js';
 import { Doc } from './html.js';
 import { checksFor } from './checks/index.js';
@@ -27,11 +28,30 @@ export async function scan(input, opts = {}) {
   let server = null;
   let target;
   let display;
+  // file:// URLs are folders on disk; other schemes (ftp://, ssh://) are not something golive can scan.
+  const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(String(input || ''));
+  if (scheme && !/^https?$/i.test(scheme[1])) {
+    if (scheme[1].toLowerCase() !== 'file') throw usage(`golive scans web pages (http:// or https://) and build folders, not ${scheme[1]}:// addresses.`);
+    try { input = fileURLToPath(input); } catch { throw usage(`${input} is not a valid file:// address. Give the folder path instead, like ./dist.`); }
+  }
+  // An HTML file: scan its folder, starting at that page.
+  let entry = '';
+  if (/\.html?$/i.test(String(input)) && isFile(input)) {
+    entry = path.basename(input);
+    input = path.dirname(input);
+  }
   if (isFolder(input)) {
+    if (!entry && !['index.html', 'index.htm'].some((f) => isFile(path.join(input, f)))) {
+      // Not a usage mistake: for golive watch, an index.html that disappeared is an outage.
+      const err = new Error(noIndexMessage(input));
+      err.code = 'NO_INDEX';
+      throw err;
+    }
     server = await serveFolder(input);
-    target = server.url;
+    const isIndex = !entry || /^index\.html?$/i.test(entry);
+    target = server.url + (isIndex ? '' : encodeURIComponent(entry));
     const rel = path.relative(process.cwd(), path.resolve(input)).replace(/\\/g, '/');
-    display = rel && !rel.startsWith('..') ? `./${rel}` : path.basename(path.resolve(input));
+    display = (rel && !rel.startsWith('..') ? `./${rel}` : path.basename(path.resolve(input))) + (isIndex ? '' : `/${entry}`);
   } else {
     if (looksLikePath(input)) {
       const err = new Error(`no folder at ${input}. Build your site first, or pass a URL like example.com.`);
@@ -48,6 +68,13 @@ export async function scan(input, opts = {}) {
     let page = await fetch.get(target);
     if (page.status === 0) {
       const err = new Error(explainNetworkError(target, page.error));
+      err.code = 'UNREACHABLE';
+      throw err;
+    }
+    if (page.decodeError) {
+      const err = new Error(
+        `${display} sent a page that could not be decompressed (Content-Encoding: ${page.headers['content-encoding'] || 'unknown'}). Browsers show an error here too: check the server's compression settings.`,
+      );
       err.code = 'UNREACHABLE';
       throw err;
     }
@@ -81,6 +108,19 @@ export async function scan(input, opts = {}) {
       nextPage.redirects = [...page.redirects, { from: page.finalUrl, to: next, status: 'meta refresh' }, ...nextPage.redirects];
       page = nextPage;
     }
+    // A PDF, an API or an image is not a page to score.
+    const type = (page.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    const sniffsHtml = /^\s*(<!doctype html|<html|<head|<body|<meta|<title|<!--)/i.test(page.body.slice(0, 512));
+    if (page.status < 400 && type && !/html/.test(type) && !sniffsHtml) {
+      const err = new Error(`${display} is not a web page (it answered with ${type}). Point golive at a page, such as your home page.`);
+      err.code = 'UNREACHABLE';
+      throw err;
+    }
+    // When the page itself is an error, say so, so nobody reads the rest as a review of the real page.
+    if (page.status === 401) notes.push('the site asks for a password (401), so golive only sees the sign-in response. Scan your build folder or a public preview for a full report');
+    else if (page.status === 403) notes.push('the server refused the request (403), so the other findings describe that refusal, not your page');
+    else if (page.status >= 400) notes.push(`the page answered ${page.status}, so the other findings describe the error page, not your site`);
+    else if (page.status >= 300) notes.push(`the page answered ${page.status} without saying where to go (no Location header)`);
     const finalUrl = new URL(page.finalUrl);
     const ctx = buildContext({ target, page, finalUrl, fetch, options, profile, isFolder: Boolean(server), isLocal: Boolean(server) || isLocalHost(finalUrl.hostname) });
 
@@ -288,6 +328,10 @@ export function explainNetworkError(target, code = '') {
   if (/ECONNREFUSED/.test(c)) return `nothing is answering at ${host}. Is the server running?`;
   if (/bad port/i.test(c)) return `port ${host.split(':')[1] || ''} is on the list of ports browsers refuse to open. Use a different port for your server.`;
   if (/timed out|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT/.test(c)) return `${host} did not respond in time. Try again, or raise --timeout.`;
+  if (/^invalid redirect/.test(c)) return `${host} redirects to an address that is not valid (${c.replace(/^invalid redirect to /, '')}). Fix the Location header on the server.`;
+  if (/cancel/i.test(c) && (process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy)) {
+    return `could not reach ${host} through your proxy (HTTPS_PROXY). Check the address, and that the proxy allows it.`;
+  }
   if (/CERT|SSL|TLS|SELF_SIGNED|UNABLE_TO_VERIFY/i.test(c)) {
     return `${host} has a TLS certificate problem (${c}). Browsers will show a full-page warning, which is a launch blocker on its own. Fix the certificate, then run golive again.`;
   }
@@ -324,6 +368,45 @@ function looksLikePath(input) {
   if (/^(\.{1,2}[\\/]|[\\/]|[a-zA-Z]:[\\/])/.test(s) || s.includes('\\')) return true;
   const host = s.split(/[/:?#]/)[0];
   return !host.includes('.') && !isLocalHost(host);
+}
+
+function usage(message) {
+  const err = new Error(message);
+  err.code = 'USAGE';
+  return err;
+}
+
+function isFile(p) {
+  try {
+    return fs.statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// A folder without index.html: point at the build output inside it, if there is one.
+function noIndexMessage(input) {
+  const base = path.resolve(input);
+  const shown = (p) => {
+    const rel = path.relative(process.cwd(), p).replace(/\\/g, '/');
+    return rel && !rel.startsWith('..') ? `./${rel}` : p;
+  };
+  const queue = [[base, 0]];
+  const found = [];
+  while (queue.length && found.length < 3) {
+    const [dir, depth] = queue.shift();
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name.startsWith('.') || e.name === 'node_modules') continue;
+      const sub = path.join(dir, e.name);
+      if (['index.html', 'index.htm'].some((f) => isFile(path.join(sub, f)))) found.push(sub);
+      else if (depth < 2) queue.push([sub, depth + 1]);
+    }
+  }
+  const head = `${shown(base)} has no index.html, so there is no page to scan.`;
+  if (!found.length) return `${head} Build your site first, then point golive at the output folder (often dist, build, out or public).`;
+  return `${head} Found one in ${found.map(shown).join(', ')}. Try: golive ${shown(found[0])}`;
 }
 
 function isFolder(input) {

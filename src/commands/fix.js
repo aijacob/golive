@@ -1,6 +1,6 @@
 // golive fix: turn findings into a prompt file a coding agent can work through in order.
 import fs from 'node:fs';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 export function fixPlan(report) {
   const items = report.priorities;
@@ -42,10 +42,14 @@ export function writeFixPlan(report, file = 'GOLIVE_FIXES.md') {
 // Opens an interactive Claude Code session seeded with the plan, so every edit is still approved by you.
 export function launchClaude(file) {
   const prompt = `Read ${file} and fix the issues it lists, in order. Follow the instructions at the top of the file.`;
+  const win = process.platform === 'win32';
+  // Interactive sessions only: in CI or a pipe there is nobody to approve the edits.
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return Promise.resolve('no-tty');
+  const found = spawnSync(win ? 'where' : 'sh', win ? ['claude'] : ['-c', 'command -v claude'], { stdio: 'ignore' });
+  if (found.status !== 0) return Promise.resolve('missing');
   return new Promise((resolve) => {
-    const win = process.platform === 'win32';
-    const child = spawn('claude', [win ? `"${prompt}"` : prompt], { stdio: 'inherit', shell: win });
-    child.on('error', () => resolve(false));
+    const child = spawn('claude', [win ? `"${prompt.replace(/"/g, '')}"` : prompt], { stdio: 'inherit', shell: win });
+    child.on('error', () => resolve('missing'));
     child.on('exit', () => resolve(true));
   });
 }

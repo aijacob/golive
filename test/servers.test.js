@@ -95,8 +95,7 @@ test('non-HTML responses and huge pages do not crash', async () => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end('{"ok":true}');
   });
-  const r = await scan(json);
-  assert.equal(byId(r, 'title').status, 'fail');
+  await assert.rejects(scan(json), /is not a web page/);
   const big = 'x'.repeat(4 * 1024 * 1024);
   const huge = await serve((req, res) => html(res, page(`<h1>Big</h1><p>${big}</p>`)));
   const h = await scan(huge);

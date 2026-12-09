@@ -45,6 +45,7 @@ export function serveFolder(root) {
     }
     candidates.push(target);
     candidates.push(path.join(target, 'index.html'));
+    candidates.push(path.join(target, 'index.htm'));
     candidates.push(target + '.html');
     for (const file of candidates) {
       try {

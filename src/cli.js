@@ -73,6 +73,12 @@ function list(v) {
   return Array.isArray(v) ? v : String(v).split(',').map((s) => s.trim()).filter(Boolean);
 }
 
+// Category names people type, mapped to golive's category keys.
+const CATEGORY_ALIASES = { search: 'discover', 'search-ai': 'discover', seo: 'discover', geo: 'discover', ai: 'discover', 'social-brand': 'social', brand: 'social', legal: 'trust', 'trust-legal': 'trust', performance: 'reliability', perf: 'reliability' };
+function idList(v) {
+  return list(v)?.map((id) => CATEGORY_ALIASES[id.toLowerCase()] || id);
+}
+
 function progress(enabled) {
   if (!enabled || !process.stderr.isTTY) return () => {};
   const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -103,8 +109,8 @@ export async function main(argv = process.argv.slice(2)) {
     timeout: numberFlag(flags.timeout ?? config.timeout ?? 10000, 'timeout'),
     maxLinks: numberFlag(flags['max-links'] ?? config.maxLinks ?? 25, 'max-links'),
     userAgent: flags['user-agent'] || config.userAgent,
-    only: list(flags.only || config.only),
-    skip: list(flags.skip || config.skip),
+    only: idList(flags.only || config.only),
+    skip: idList(flags.skip || config.skip),
     plugins: flags['no-plugins'] ? [] : config.plugins || [],
     onProgress: progress(!machine && !flags.quiet),
   };
@@ -113,12 +119,14 @@ export async function main(argv = process.argv.slice(2)) {
     if (!t) throw Object.assign(new Error('missing target. Try: golive example.com   or   golive ./dist'), { code: 'USAGE' });
     return t;
   };
-  numberFlag(flags['min-score'] ?? config.minScore ?? 0, 'min-score');
+  if (numberFlag(flags['min-score'] ?? config.minScore ?? 0, 'min-score') > 100) {
+    throw Object.assign(new Error(`--min-score is out of 100, got "${flags['min-score'] ?? config.minScore}"`), { code: 'USAGE' });
+  }
   const top = flags.top === undefined ? 5 : numberFlag(flags.top, 'top');
   for (const key of ['only', 'skip']) {
     for (const id of list(scanOpts[key]) || []) {
       const known = allChecks.some((ch) => ch.id === id) || id in CATEGORIES;
-      if (!known) throw Object.assign(new Error(`--${key}: no check or category called "${id}". Run golive checks to see them.`), { code: 'USAGE' });
+      if (!known) throw Object.assign(new Error(`--${key}: no check or category called "${id}". Categories: ${Object.keys(CATEGORIES).join(', ')}. Run golive checks to see every check id.`), { code: 'USAGE' });
     }
   }
   if (command === 'scan' && !targetOf()) {
@@ -165,7 +173,7 @@ export async function main(argv = process.argv.slice(2)) {
         console.log(`\n  ${c.lime('✓')} Launch Card saved to ${c.paper(file)}  ${c.muted('post it when you ship')}\n`);
       } else {
         fs.writeFileSync(out, svg);
-        console.log(`\n  ${c.lime('✓')} Launch Card saved to ${c.paper(out)}  ${c.muted('add --png for a PNG (needs Playwright)')}\n`);
+        console.log(`\n  ${c.lime('✓')} Launch Card saved to ${c.paper(out)}  ${c.muted('add --png for a PNG (uses your Chrome or Edge)')}\n`);
       }
       return 0;
     }
@@ -226,7 +234,9 @@ export async function main(argv = process.argv.slice(2)) {
       if (flags.claude) {
         console.log(`  ${c.muted('Opening Claude Code with the plan. You approve every edit.')}\n`);
         const ok = await launchClaude(file);
-        if (!ok) console.log(`  ${c.amber('!')} Could not start \`claude\`. Install Claude Code, then run: claude "Read ${file} and fix the issues in order."`);
+        const run = `claude "Read ${file} and fix the issues in order."`;
+        if (ok === 'no-tty') console.log(`  ${c.amber('!')} Not an interactive terminal, so golive did not open Claude Code. Run: ${run}`);
+        else if (ok !== true) console.log(`  ${c.amber('!')} Could not start \`claude\`. Install Claude Code, then run: ${run}`);
       } else {
         console.log(`  ${c.muted('Hand it to your agent:')} ${c.paper(`claude "Read ${file} and fix the issues in order."`)}  ${c.muted('or run')} ${c.paper(`${cmdName()} fix ${report.input} --claude`)}\n`);
       }
@@ -298,7 +308,7 @@ export async function main(argv = process.argv.slice(2)) {
     case 'checks': {
       console.log(header(`${allChecks.length} checks`));
       for (const [key, cat] of Object.entries(CATEGORIES)) {
-        console.log(`  ${c.bold(c.paper(cat.label))} ${c.muted(`weight ${cat.weight}`)}`);
+        console.log(`  ${c.bold(c.paper(cat.label))} ${c.muted(`(${key}) · weight ${cat.weight}`)}`);
         for (const ch of allChecks.filter((x) => x.category === key)) {
           const prof = ch.profiles ? c.sky(` [${ch.profiles.join(', ')}]`) : '';
           console.log(`    ${c.faint(ch.id.padEnd(20))} ${c.paper(ch.title)} ${c.muted(`· ${ch.severity}`)}${prof}`);

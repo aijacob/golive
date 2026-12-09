@@ -54,7 +54,12 @@ export function createFetcher({ timeout = 10000, userAgent } = {}) {
       if (follow && res.status >= 300 && res.status < 400 && location) {
         clearTimeout(timer);
         try { await res.body?.cancel(); } catch { /* ignore */ }
-        const next = new URL(location, current).toString();
+        let next;
+        try {
+          next = new URL(location, current).toString();
+        } catch {
+          return { ok: false, url, finalUrl: current, status: 0, error: `invalid redirect to "${location.slice(0, 80)}"`, headers: {}, body: '', redirects, ms: Date.now() - started };
+        }
         redirects.push({ from: current, to: next, status: res.status });
         current = next;
         continue;
@@ -64,9 +69,11 @@ export function createFetcher({ timeout = 10000, userAgent } = {}) {
       res.headers.forEach((v, k) => { hdrs[k.toLowerCase()] = v; });
       let body = '';
       let truncated = false;
+      let decodeError = false;
       if (method !== 'HEAD') {
         const read = await readCapped(res, MAX_BODY);
         truncated = read.truncated;
+        decodeError = read.decodeError || false;
         body = decodeBody(read.buf, hdrs['content-type']);
       } else {
         try { await res.body?.cancel(); } catch { /* ignore */ }
@@ -80,6 +87,7 @@ export function createFetcher({ timeout = 10000, userAgent } = {}) {
         headers: hdrs,
         body,
         truncated,
+        decodeError,
         redirects,
         ttfb,
         ms: Date.now() - started,
@@ -100,7 +108,10 @@ async function readCapped(res, cap) {
     let step;
     try {
       step = await reader.read();
-    } catch {
+    } catch (err) {
+      // A body that cannot be decompressed is the server's fault, not a slow connection.
+      const code = err?.cause?.code || err?.code || '';
+      if (/^Z_|ERR_.*(DECOMPRESS|BROTLI|ZLIB)/.test(code)) return { buf: Buffer.alloc(0), truncated: false, decodeError: code };
       // Timed out or the connection dropped mid-body: keep what arrived and say so.
       return { buf: Buffer.concat(chunks.map((u) => Buffer.from(u))), truncated: true };
     }

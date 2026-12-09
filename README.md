@@ -96,7 +96,7 @@ A 1200x630 card made for posting when you ship. Score, verdict and category bars
 
 ```bash
 npx golive-cli card acme.com            # SVG
-npx golive-cli card acme.com --png      # PNG (needs Playwright in the project; uses your Chrome or Edge)
+npx golive-cli card acme.com --png      # PNG, rendered with the Chrome or Edge you already have
 npx golive-cli card acme.com --roast
 npx golive-cli card acme.com --vs competitor.com
 ```
@@ -139,7 +139,7 @@ npx golive-cli fix ./dist --claude    # opens Claude Code with the plan; you app
 Comments the go / no-go on every pull request and can fail the build below a score.
 
 ```yaml
-- uses: aijacob/golive@v1
+- uses: aijacob/golive@v0
   with:
     target: ${{ steps.deploy.outputs.preview-url }}   # or https://yourdomain.com, or ./dist
     profile: saas
