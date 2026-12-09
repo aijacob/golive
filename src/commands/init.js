@@ -20,7 +20,7 @@ jobs:
   golive:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # Scan a preview URL, your production URL, or a build folder (build it first).
       - uses: aijacob/golive@v0.1.1
         with:

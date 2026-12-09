@@ -16,7 +16,7 @@ jobs:
   golive:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # ...deploy a preview and expose its URL as steps.deploy.outputs.url
       - uses: aijacob/golive@v0.1.1
         with:
@@ -48,7 +48,7 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npx -y golive-cli watch https://acme.com --webhook "${{ secrets.SLACK_WEBHOOK_URL }}"
