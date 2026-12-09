@@ -1,5 +1,5 @@
 name: 'golive launch check'
-description: "Don't launch. golive. Score a site or build folder for launch day and comment the go / no-go on every pull request."
+description: "Don’t launch. golive. Score a site or build folder for launch day and comment the go / no-go on every pull request."
 author: 'Athul Iyju Jacob'
 branding:
   icon: 'play-circle'

@@ -139,7 +139,7 @@ npx golive-cli fix ./dist --claude    # opens Claude Code with the plan; you app
 Comments the go / no-go on every pull request and can fail the build below a score.
 
 ```yaml
-- uses: aijacob/golive@v0
+- uses: aijacob/golive@v0.1.1
   with:
     target: ${{ steps.deploy.outputs.preview-url }}   # or https://yourdomain.com, or ./dist
     profile: saas

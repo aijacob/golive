@@ -1,6 +1,6 @@
 {
   "name": "golive-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Don't launch. golive. One command that scores your site for launch day: security, search and AI visibility, social cards, tracking, trust and copy. Go or no-go, with fixes.",
   "type": "module",
   "bin": {

@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       # Scan a preview URL, your production URL, or a build folder (build it first).
-      - uses: aijacob/golive@v0
+      - uses: aijacob/golive@v0.1.1
         with:
           target: ${url || 'https://yourdomain.com'}
           profile: ${profile || 'default'}

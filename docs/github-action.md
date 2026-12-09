@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       # ...deploy a preview and expose its URL as steps.deploy.outputs.url
-      - uses: aijacob/golive@v0
+      - uses: aijacob/golive@v0.1.1
         with:
           target: ${{ steps.deploy.outputs.url }}
           profile: saas
@@ -29,7 +29,7 @@ jobs:
 
 ```yaml
       - run: npm ci && npm run build
-      - uses: aijacob/golive@v0
+      - uses: aijacob/golive@v0.1.1
         with:
           target: ./dist
           strict: true   # fail on NO-GO
@@ -75,7 +75,7 @@ Commit the `.golive/` folder once (`npx golive-cli watch https://acme.com` local
 `score`, `grade` and `verdict` for later steps, plus `report`, the path to the full JSON report (in the runner's temp folder, never in your checkout):
 
 ```yaml
-      - uses: aijacob/golive@v0
+      - uses: aijacob/golive@v0.1.1
         id: golive
         with: { target: https://acme.com }
       - run: echo "Launch score ${{ steps.golive.outputs.score }} (${{ steps.golive.outputs.verdict }})"

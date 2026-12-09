@@ -2,6 +2,21 @@
 
 All notable changes to golive are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-09
+
+Fixes from deep-testing the published package and GitHub Action.
+
+- A PDF, JSON or image address is refused as "not a web page" instead of being scored.
+- Pages that answer 401, 403, 404 or 5xx carry a note, so the findings are not read as a review of the real page.
+- A folder without index.html points to the build folder inside it (for example ./dist) instead of scoring a 404; index.htm works.
+- A single HTML file and file:// URLs can be scanned; ftp:// and other schemes get a clear message.
+- Redirects to an invalid address and bodies that cannot be decompressed are explained instead of "Invalid URL" or "stopped sending".
+- `--only` / `--skip` accept everyday category names (search, seo, legal, brand), `golive checks` shows the category keys, and `--min-score` above 100 is rejected.
+- `golive fix --claude` opens Claude Code only in an interactive terminal, and says why when it does not.
+- `--png` (cards and the kit's OG image) works with the Chrome or Edge already on the machine; Playwright is no longer needed.
+- The GitHub Action keeps its report files in the runner's temp folder, exposes a `report` output, and annotates scans that could not run.
+- The GitHub Action is referenced by its release tag, `aijacob/golive@v0.1.1`, and its Marketplace description renders its apostrophe correctly.
+
 ## [0.1.0] - 2026-12-08
 
 First public release.
@@ -46,13 +61,3 @@ First public release.
 - Uses `HTTPS_PROXY` / `HTTP_PROXY` automatically on Node 22.21+ and 24.5+.
 - Next-step hints show `npx golive-cli` when golive was started with npx.
 - Launch Cards embed Space Grotesk and JetBrains Mono (SIL Open Font License 1.1).
-- Deep-test fixes from the published package:
-  - A PDF, JSON or image address is refused as "not a web page" instead of being scored.
-  - Pages that answer 401, 403, 404 or 5xx carry a note, so the findings are not read as a review of the real page.
-  - A folder without index.html points to the build folder inside it (for example ./dist) instead of scoring a 404; index.htm works.
-  - A single HTML file and file:// URLs can be scanned; ftp:// and other schemes get a clear message.
-  - Redirects to an invalid address and bodies that cannot be decompressed are explained instead of "Invalid URL" or "stopped sending".
-  - `--only` / `--skip` accept everyday category names (search, seo, legal, brand), `golive checks` shows the category keys, and `--min-score` above 100 is rejected.
-  - `golive fix --claude` opens Claude Code only in an interactive terminal, and says why when it does not.
-  - `--png` (cards and the kit's OG image) works with the Chrome or Edge already on the machine; Playwright is no longer needed.
-  - The GitHub Action keeps its report files in the runner's temp folder, exposes a `report` output, and annotates scans that could not run.
