@@ -1,0 +1,150 @@
+name: 'golive launch check'
+description: "Don't launch. golive. Score a site or build folder for launch day and comment the go / no-go on every pull request."
+author: 'Athul Iyju Jacob'
+branding:
+  icon: 'play-circle'
+  color: 'green'
+
+inputs:
+  target:
+    description: 'URL, preview URL, or build folder to scan (for a folder, build it in an earlier step)'
+    required: true
+  profile:
+    description: 'default | saas | ecommerce | portfolio | gcc (empty uses golive.config.json, then default)'
+    required: false
+    default: ''
+  min-score:
+    description: 'Fail the job below this score (0 disables; empty uses minScore from golive.config.json)'
+    required: false
+    default: ''
+  strict:
+    description: 'Fail the job on a NO-GO verdict'
+    required: false
+    default: 'false'
+  comment:
+    description: 'Post or update a report comment on pull requests'
+    required: false
+    default: 'true'
+  card:
+    description: 'Also upload a Launch Card SVG as a workflow artifact'
+    required: false
+    default: 'false'
+  max-links:
+    description: 'How many internal links to verify'
+    required: false
+    default: '25'
+  config:
+    description: 'Path to golive.config.json (plugins, skips)'
+    required: false
+    default: ''
+  github-token:
+    description: 'Token used to comment on the pull request'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  score:
+    description: 'Score from 0 to 100'
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: 'Letter grade'
+    value: ${{ steps.scan.outputs.grade }}
+  verdict:
+    description: 'GO, CAUTION or NO-GO'
+    value: ${{ steps.scan.outputs.verdict }}
+
+runs:
+  using: 'composite'
+  steps:
+    # Use the runner's Node when it is new enough, so the rest of your job keeps its Node version.
+    - id: node
+      shell: bash
+      run: |
+        if command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>18||(a===18&&b>=17)?0:1)'; then
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - if: ${{ steps.node.outputs.ok != 'true' }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        package-manager-cache: false
+
+    - id: scan
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        PROFILE: ${{ inputs.profile }}
+        MAX_LINKS: ${{ inputs.max-links }}
+        CONFIG: ${{ inputs.config }}
+        NO_COLOR: '1'
+      run: |
+        # --min-score 0 here: the scan step always writes the report; the last step decides pass or fail.
+        ARGS=(--max-links "$MAX_LINKS" --md --out golive-report.json --min-score 0)
+        if [ -n "$PROFILE" ]; then ARGS+=(--profile "$PROFILE"); fi
+        if [ -n "$CONFIG" ]; then ARGS+=(--config "$CONFIG"); fi
+        node "$GITHUB_ACTION_PATH/bin/golive.js" "$TARGET" "${ARGS[@]}" > golive-report.md
+        node -e '
+          const r = require("./golive-report.json");
+          const fs = require("fs");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `score=${r.score}\ngrade=${r.grade}\nverdict=${r.verdict}\n`);
+        '
+        cat golive-report.md >> "$GITHUB_STEP_SUMMARY"
+
+    - if: ${{ inputs.comment == 'true' && (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        GH_REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        # Update golive's own comment (found by its hidden marker) instead of adding a new one each push.
+        ID=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
+          --jq '[.[] | select(.body | contains("<!-- golive-report -->"))] | last | .id // empty' 2>/dev/null | tail -n 1)
+        if [ -n "$ID" ]; then
+          gh api -X PATCH "repos/$GH_REPO/issues/comments/$ID" -F body=@golive-report.md > /dev/null \
+            || echo "::warning::golive could not update its comment (needs pull-requests: write)"
+        else
+          gh pr comment "$PR" --body-file golive-report.md \
+            || echo "::warning::golive could not comment (needs pull-requests: write)"
+        fi
+
+    - if: ${{ inputs.card == 'true' }}
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        PROFILE: ${{ inputs.profile }}
+        NO_COLOR: '1'
+      run: |
+        ARGS=(--out golive-card.svg --min-score 0)
+        if [ -n "$PROFILE" ]; then ARGS+=(--profile "$PROFILE"); fi
+        node "$GITHUB_ACTION_PATH/bin/golive.js" card "$TARGET" "${ARGS[@]}"
+
+    - if: ${{ inputs.card == 'true' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: golive-card
+        path: golive-card.svg
+
+    - shell: bash
+      env:
+        SCORE: ${{ steps.scan.outputs.score }}
+        VERDICT: ${{ steps.scan.outputs.verdict }}
+        MIN: ${{ inputs.min-score }}
+        STRICT: ${{ inputs.strict }}
+        CONFIG: ${{ inputs.config }}
+      run: |
+        echo "golive: $SCORE/100, $VERDICT"
+        # Compare in Node so values like "80" or "72.5" both work.
+        node -e '
+          let min = process.env.MIN;
+          if (min === undefined || min === "") {
+            try { min = JSON.parse(require("fs").readFileSync(process.env.CONFIG || "golive.config.json", "utf8")).minScore ?? 0; } catch { min = 0; }
+          }
+          const s = Number(process.env.SCORE), m = Number(min);
+          if (!Number.isFinite(m)) { console.log("::error::min-score must be a number"); process.exit(1); }
+          if (m > 0 && s < m) { console.log(`::error::golive score ${s} is below the gate of ${m}`); process.exit(1); }
+          if (process.env.STRICT === "true" && process.env.VERDICT === "NO-GO") { console.log("::error::golive verdict is NO-GO"); process.exit(1); }
+        '

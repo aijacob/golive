@@ -1,0 +1,31 @@
+name: Bug report
+description: golive reported something wrong, crashed, or missed a real problem
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: npx golive-cli example.com --profile saas
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: For a false positive or a missed problem, name the check id (shown with --all or --json).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: golive and Node versions
+      placeholder: golive 0.1.0, Node 20.11, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the relevant part (add --no-color). Remove anything private.
+      render: text

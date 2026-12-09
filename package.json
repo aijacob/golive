@@ -1,0 +1,60 @@
+{
+  "name": "golive-cli",
+  "version": "0.1.0",
+  "description": "Don't launch. golive. One command that scores your site for launch day: security, search and AI visibility, social cards, tracking, trust and copy. Go or no-go, with fixes.",
+  "type": "module",
+  "bin": {
+    "golive": "bin/golive.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/golive.js examples/demo-site",
+    "demo:roast": "node bin/golive.js examples/demo-site --roast",
+    "demo:vs": "node bin/golive.js vs examples/demo-site examples/good-site"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "launch",
+    "launch-checklist",
+    "website-audit",
+    "seo",
+    "geo",
+    "ai-visibility",
+    "security-headers",
+    "open-graph",
+    "tracking",
+    "meta-pixel",
+    "ga4",
+    "lighthouse",
+    "cli",
+    "github-action",
+    "mcp",
+    "claude-code",
+    "product-hunt"
+  ],
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/aijacob/golive#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/golive.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aijacob/golive/issues"
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "Fieldnote", "short_name": "Fieldnote", "start_url": "/", "display": "standalone", "background_color": "#14211C", "theme_color": "#14211C", "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }] }

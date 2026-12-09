@@ -1,0 +1,11 @@
+node_modules/
+.golive/
+golive-kit/
+golive-card.*
+golive-badge.*
+golive-report.*
+GOLIVE_FIXES.md
+.DS_Store
+*.log
+# The demo fixture is deliberately broken: keep its fake .env in the repo.
+!examples/demo-site/.env

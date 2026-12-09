@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [18, 20, 22, 24, 26]
+        exclude:
+          - { os: windows-latest, node: 18 }
+          - { os: windows-latest, node: 20 }
+          - { os: macos-latest, node: 18 }
+          - { os: macos-latest, node: 20 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: Good fixture must score GO
+        run: node bin/golive.js examples/good-site --min-score 90 --no-color
+      - name: Demo fixture must be NO-GO
+        shell: bash
+        run: |
+          if node bin/golive.js examples/demo-site --strict --no-color > /dev/null; then
+            echo "demo-site should fail with --strict"; exit 1
+          fi
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./
+        id: golive
+        with:
+          target: ./examples/good-site
+          min-score: 90
+          comment: false
+      - run: echo "score=${{ steps.golive.outputs.score }} verdict=${{ steps.golive.outputs.verdict }}"

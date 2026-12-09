@@ -1,0 +1,9 @@
+# Fieldnote
+
+> Offline-first notes and photo checklists for site inspections. Works without signal, syncs when you are back.
+
+## Key pages
+
+- [Home](https://fieldnote.example/)
+- [About](https://fieldnote.example/about/)
+- [Privacy](https://fieldnote.example/privacy/)

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security issue in golive
+    url: https://github.com/aijacob/golive/blob/main/SECURITY.md
+    about: Please report security problems privately.

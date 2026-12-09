@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/aijacob/golive/main/docs/config.schema.json",
+  "title": "golive.config.json",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "url": { "type": "string", "description": "Default target: a URL, localhost address or build folder" },
+    "profile": { "enum": ["default", "saas", "ecommerce", "portfolio", "gcc"] },
+    "minScore": { "type": "number", "minimum": 0, "maximum": 100, "description": "Exit 1 below this score; also the gate threshold" },
+    "maxLinks": { "type": "integer", "minimum": 0, "description": "Internal links to verify" },
+    "timeout": { "type": "integer", "minimum": 1000, "description": "Per-request timeout in milliseconds" },
+    "userAgent": { "type": "string", "description": "Custom User-Agent, for example one your firewall allows" },
+    "only": { "type": "array", "items": { "type": "string" }, "description": "Only run these check ids or categories" },
+    "skip": { "type": "array", "items": { "type": "string" }, "description": "Skip these check ids or categories" },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "run"],
+        "properties": {
+          "name": { "type": "string" },
+          "run": { "type": "string", "description": "Command that prints JSON. {url} and {target} are replaced." },
+          "category": { "type": "string" },
+          "label": { "type": "string" },
+          "weight": { "type": "number" },
+          "timeout": { "type": "integer", "description": "Seconds" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

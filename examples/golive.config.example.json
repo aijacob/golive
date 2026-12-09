@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/aijacob/golive/main/docs/config.schema.json",
+  "url": "http://localhost:3000",
+  "profile": "saas",
+  "minScore": 80,
+  "skip": [],
+  "plugins": [
+    { "name": "preflight", "run": "npx -y preflight --json {target}", "category": "security" },
+    { "name": "citable", "run": "npx -y citable --json {url}", "category": "discover" },
+    { "name": "unbot", "run": "npx -y unbot --json ./src", "category": "copy" }
+  ]
+}

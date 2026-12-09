@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pulsebox</title>
+<link rel="stylesheet" href="/assets/app.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8KQ2XY71PL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8KQ2XY71PL');
+</script>
+<!-- Meta Pixel Code -->
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', 'YOUR_PIXEL_ID');
+  fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<header class="nav">
+  <a href="/" class="logo">Pulsebox</a>
+  <nav><a href="/features">Features</a> <a href="/pricing">Pricing</a> <a href="/blog">Blog</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Unlock the power of your team's feedback</h1>
+    <p>In today's fast-paced world, Pulsebox is the seamless, cutting-edge way to elevate your team's culture. Whether you're a startup or an enterprise, harness the insights hiding in every one-on-one.</p>
+    <form action="http://api.pulsebox.io/waitlist" method="post">
+      <input type="email" name="email" placeholder="you@company.com">
+      <button>Join the waitlist</button>
+    </form>
+  </section>
+
+  <section class="features">
+    <h1>Features</h1>
+    <div class="card"><img src="/assets/shot-1.png"><h3>Pulse surveys</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p></div>
+    <div class="card"><img src="/assets/shot-2.png"><h3>1:1 notes</h3><p>TODO: write this section before launch.</p></div>
+    <div class="card"><img src="/assets/shot-3.png" alt="Team dashboard"><h3>Dashboards</h3><p>See engagement trends across every team at a glance.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2024 Pulsebox Inc.</p>
+</footer>
+
+<!-- the old tag from the template, still here -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8KQ2XY71PL"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

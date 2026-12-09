@@ -1,0 +1,26 @@
+name: New check idea
+description: Something that went wrong on a launch that golive should catch
+labels: [new-check]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: What went wrong on launch day?
+      description: The real story is the best argument for a new check.
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: How could golive detect it from the outside?
+      description: Which header, tag, file or request would show the problem?
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Security, Search & AI, Social & Brand, Tracking, Trust & Legal, Reliability, Copy, New profile]
+  - type: textarea
+    id: roast
+    attributes:
+      label: Roast line (optional)
+      placeholder: Your favicon is the default React atom. Bold.
