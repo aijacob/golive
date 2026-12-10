@@ -165,7 +165,7 @@ function headSnippet({ name, desc, origin }) {
 {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "name": "${name.replace(/"/g, '\\"')}",
+  "name": ${JSON.stringify(name).replace(/</g, '\\u003c')},
   "url": "${origin}",
   "logo": "${origin}/icon-512.png",
   "sameAs": ["[https://www.linkedin.com/company/...]", "[https://x.com/...]"]

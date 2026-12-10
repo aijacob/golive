@@ -91,7 +91,11 @@ function extractJson(s = '') {
 }
 
 function shellQuote(s = '') {
-  if (process.platform === 'win32') return `"${String(s).replace(/"/g, '\\"')}"`;
+  if (process.platform === 'win32') {
+    // cmd.exe has no way to escape a double quote inside quotes. URLs and Windows paths never contain one, so drop it,
+    // and double trailing backslashes so they cannot escape the closing quote.
+    return `"${String(s).replace(/"/g, '').replace(/\\+$/, (m) => m + m)}"`;
+  }
   return `'${String(s).replace(/'/g, `'\\''`)}'`;
 }
 

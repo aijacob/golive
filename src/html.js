@@ -34,10 +34,16 @@ export class Doc {
   constructor(html = '', baseUrl = '') {
     this.html = html;
     this.baseUrl = baseUrl;
-    // Strip comments once so commented-out tags do not count.
-    this.clean = html.replace(/<!--[\s\S]*?-->/g, '');
+    // Strip comments so commented-out tags do not count. Repeat until nothing changes, so a comment
+    // rebuilt from the pieces of another is removed too.
+    let clean = html;
+    for (let prev = null; clean !== prev; ) {
+      prev = clean;
+      clean = clean.replace(/<!--[\s\S]*?--!?>/g, '');
+    }
+    this.clean = clean;
     // Markup without script and style bodies, so code like "a<b" never looks like a tag.
-    this.markup = this.clean.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, '$1$3');
+    this.markup = this.clean.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2\b[^>]*>)/gi, '$1$3');
     this._tags = new Map();
     // Relative links resolve against <base href> when the page sets one.
     const base = this.tags('base').find((b) => b.href);
@@ -117,7 +123,7 @@ export class Doc {
   }
 
   scripts() {
-    const re = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script>/gi;
+    const re = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\b[^>]*>/gi;
     const out = [];
     let m;
     while ((m = re.exec(this.clean))) out.push({ attrs: parseAttrs(m[1]), inline: m[2] || '' });
@@ -139,10 +145,10 @@ export class Doc {
     if (this._text != null) return this._text;
     this._text = stripTags(
       this.clean
-        .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<noscript\b[\s\S]*?<\/noscript>/gi, ' ')
-        .replace(/<template\b[\s\S]*?<\/template>/gi, ' '),
+        .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+        .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ')
+        .replace(/<noscript\b[\s\S]*?<\/noscript\b[^>]*>/gi, ' ')
+        .replace(/<template\b[\s\S]*?<\/template\b[^>]*>/gi, ' '),
     )
       .replace(/\s+/g, ' ')
       .trim();
