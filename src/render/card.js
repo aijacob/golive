@@ -16,7 +16,7 @@ ${markSvg(64, 52, 44)}
 ${inner}
 <line x1="64" y1="548" x2="${W - 64}" y2="548" stroke="${B.line}" stroke-width="1"/>
 <text x="64" y="590" font-family="${B.sans}" font-size="24" font-weight="600" fill="${B.paper}">Don't launch. <tspan fill="${B.lime}">golive.</tspan></text>
-<text x="${W - 64}" y="590" text-anchor="end" font-family="${B.mono}" font-size="19" fill="${B.muted}">npx golive-cli yoursite.com</text>
+<text x="${W - 64}" y="590" text-anchor="end" font-family="${B.mono}" font-size="19" fill="${B.muted}">github.com/aijacob/golive</text>
 </svg>
 `;
 }

@@ -122,7 +122,8 @@ test('Launch Cards embed their fonts; next-step hints match how golive was start
   assert.match(svg, /@font-face\{font-family:'Space Grotesk'/);
   const before = process.env.npm_command;
   process.env.npm_command = 'exec';
-  assert.equal(cmdName(), 'npx golive-cli');
+  assert.equal(cmdName(), 'npx github:aijacob/golive');
+  assert.equal(cmdName({ yes: true }), 'npx -y github:aijacob/golive');
   if (before === undefined) delete process.env.npm_command;
   else process.env.npm_command = before;
 });

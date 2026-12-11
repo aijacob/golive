@@ -7,7 +7,7 @@ Coding agents are fast at building a site and bad at noticing the `.env` it left
 `golive gate` reads the Stop hook payload from Claude Code, scans your local site and, if the verdict is NO-GO, answers with `{"decision": "block", "reason": "..."}`. Claude receives the top five problems with their fixes and keeps working.
 
 ```bash
-npx golive-cli init --hook
+npx github:aijacob/golive init --hook
 ```
 
 That adds this to `.claude/settings.json`:
@@ -16,13 +16,13 @@ That adds this to `.claude/settings.json`:
 {
   "hooks": {
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "npx -y golive-cli gate", "timeout": 120 }] }
+      { "hooks": [{ "type": "command", "command": "npx -y github:aijacob/golive gate", "timeout": 120 }] }
     ]
   }
 }
 ```
 
-Set the address to scan in `golive.config.json` (`"url": "http://localhost:3000"`), or put it in the command: `npx -y golive-cli gate ./dist`.
+Set the address to scan in `golive.config.json` (`"url": "http://localhost:3000"`), or put it in the command: `npx -y github:aijacob/golive gate ./dist`.
 
 Safety rails:
 
@@ -33,10 +33,10 @@ Safety rails:
 ## 2. MCP server
 
 ```bash
-claude mcp add golive -- npx -y golive-cli mcp
+claude mcp add golive -- npx -y github:aijacob/golive mcp
 ```
 
-For Claude Desktop, Cursor or other clients, add a stdio server with command `npx` and args `["-y", "golive-cli", "mcp"]`.
+For Claude Desktop, Cursor or other clients, add a stdio server with command `npx` and args `["-y", "github:aijacob/golive", "mcp"]`.
 
 | Tool | Returns |
 |---|---|
@@ -50,8 +50,8 @@ Every tool accepts a URL, a localhost address or a folder path, and an optional 
 ## 3. Fix plan file
 
 ```bash
-npx golive-cli fix ./dist
+npx github:aijacob/golive fix ./dist
 claude "Read GOLIVE_FIXES.md and fix the issues in order."
 ```
 
-Or `npx golive-cli fix ./dist --claude` to start that session directly. The plan tells the agent to make the smallest change, never invent legal text or prices, and list anything outside the repo (DNS, hosting dashboards, rotating leaked keys) under "Needs a human".
+Or `npx github:aijacob/golive fix ./dist --claude` to start that session directly. The plan tells the agent to make the smallest change, never invent legal text or prices, and list anything outside the repo (DNS, hosting dashboards, rotating leaked keys) under "Needs a human".

@@ -2,6 +2,14 @@
 
 All notable changes to golive are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Every install command now works today: `npx github:aijacob/golive` and `npm i -g github:aijacob/golive` replace the `golive-cli` npm package, which is not published yet.
+- Next-step hints, the Claude Code Stop hook from `golive init --hook` and the fix plan use the same GitHub form when golive runs through npx.
+- The Launch Card footer links to github.com/aijacob/golive.
+- The plugin examples run real commands: preflight from GitHub, citable and unbot as their single Python files. The old examples named npm packages that do not exist, and `preflight` on npm belongs to an unrelated project.
+- Plugin findings keep their rule id when a tool reports it as `ruleId`.
+
 ## [0.1.1] - 2026-12-09
 
 Fixes from deep-testing the published package and GitHub Action.

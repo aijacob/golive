@@ -6,7 +6,7 @@ body:
     id: command
     attributes:
       label: Command you ran
-      placeholder: npx golive-cli example.com --profile saas
+      placeholder: npx github:aijacob/golive example.com --profile saas
     validations:
       required: true
   - type: textarea

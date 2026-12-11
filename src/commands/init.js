@@ -1,6 +1,7 @@
 // golive init: config file, GitHub workflow and (optionally) the Claude Code Stop hook.
 import fs from 'node:fs';
 import path from 'node:path';
+import { cmdName } from '../ansi.js';
 
 export function workflowYaml({ url, profile, minScore }) {
   return `name: golive
@@ -32,7 +33,9 @@ jobs:
 }
 
 export function hookConfig(target) {
-  const cmd = target ? `npx -y golive-cli gate ${target}` : 'npx -y golive-cli gate';
+  // Installed golive runs as is; otherwise the hook fetches it from GitHub with npx.
+  const run = cmdName({ yes: true });
+  const cmd = target ? `${run} gate ${target}` : `${run} gate`;
   return {
     hooks: {
       Stop: [{ hooks: [{ type: 'command', command: cmd, timeout: 120 }] }],

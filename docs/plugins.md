@@ -75,14 +75,23 @@ Wire each one up with the command that makes it print JSON, for example:
 ```json
 {
   "plugins": [
-    { "name": "preflight", "run": "npx -y preflight --json {target}", "category": "security" },
-    { "name": "citable", "run": "npx -y citable --json {url}", "category": "discover" },
-    { "name": "unbot", "run": "npx -y unbot --json ./src", "category": "copy" }
+    { "name": "preflight", "run": "npx -y github:aijacob/preflight . --format json --fail-on none", "category": "security" },
+    { "name": "citable", "run": "python3 citable.py audit {url} --format json", "category": "discover" },
+    { "name": "unbot", "run": "python3 unbot.py audit ./src --format json", "category": "copy" }
   ]
 }
 ```
 
-Check each tool's README for its exact JSON flag. Anything it reports in one of the shapes above will score.
+citable and unbot are single Python files with no dependencies. Download them once into your project:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/aijacob/citable/main/skills/citable/scripts/citable.py
+curl -fsSLO https://raw.githubusercontent.com/aijacob/unbot/main/skills/unbot/scripts/unbot.py
+```
+
+On Windows, write `python` instead of `python3` in the commands.
+
+Each tool's README lists its other options. Anything it reports in one of the shapes above will score.
 
 ## Writing a check inside golive instead
 

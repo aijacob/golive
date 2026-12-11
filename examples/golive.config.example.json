@@ -5,8 +5,8 @@
   "minScore": 80,
   "skip": [],
   "plugins": [
-    { "name": "preflight", "run": "npx -y preflight --json {target}", "category": "security" },
-    { "name": "citable", "run": "npx -y citable --json {url}", "category": "discover" },
-    { "name": "unbot", "run": "npx -y unbot --json ./src", "category": "copy" }
+    { "name": "preflight", "run": "npx -y github:aijacob/preflight . --format json --fail-on none", "category": "security" },
+    { "name": "citable", "run": "python3 citable.py audit {url} --format json", "category": "discover" },
+    { "name": "unbot", "run": "python3 unbot.py audit ./src --format json", "category": "copy" }
   ]
 }

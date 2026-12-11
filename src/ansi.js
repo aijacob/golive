@@ -39,12 +39,20 @@ export const c = {
   bgFaint: bgRgb(30, 34, 32),
 };
 
-// Visible width of a string with ANSI codes removed.
-// The command people should type next: "npx golive-cli" when they ran it through npx, "golive" when installed.
-export function cmdName() {
-  return process.env.npm_command === 'exec' || /[\\/]_npx[\\/]/.test(process.argv[1] || '') ? 'npx golive-cli' : 'golive';
+// golive runs straight from GitHub with npx. One spec here keeps the hints, the hook and the fix plan in step.
+export const NPX_SPEC = 'github:aijacob/golive';
+
+export function ranWithNpx() {
+  return process.env.npm_command === 'exec' || /[\\/]_npx[\\/]/.test(process.argv[1] || '');
 }
 
+// The command people should type next: the npx form when they ran it through npx, "golive" when installed.
+// Pass { yes: true } for commands an agent or a hook runs unattended, so npx never stops to ask.
+export function cmdName({ yes = false } = {}) {
+  return ranWithNpx() ? `npx ${yes ? '-y ' : ''}${NPX_SPEC}` : 'golive';
+}
+
+// Visible width of a string with ANSI codes removed.
 export function visibleLength(s) {
   return String(s).replace(/\x1b\[[0-9;]*m/g, '').length;
 }

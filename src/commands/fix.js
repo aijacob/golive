@@ -1,6 +1,7 @@
 // golive fix: turn findings into a prompt file a coding agent can work through in order.
 import fs from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
+import { cmdName } from '../ansi.js';
 
 export function fixPlan(report) {
   const items = report.priorities;
@@ -16,7 +17,7 @@ export function fixPlan(report) {
   out.push('2. Make the smallest change that fixes it. Do not refactor unrelated code.');
   out.push('3. If the fix belongs outside the repo (DNS, hosting dashboard, rotating a leaked key), do not guess: list it under "Needs a human" at the end.');
   out.push('4. Never invent legal text, prices or claims. Leave [brackets] for the owner to fill.');
-  out.push(`5. When done, run \`npx golive-cli ${report.input}\` again and report the new score.`);
+  out.push(`5. When done, run \`${cmdName({ yes: true })} ${report.input}\` again and report the new score.`);
   out.push('');
   items.forEach((p, i) => {
     out.push(`## ${i + 1}. ${p.title} (${p.severity}, ${p.status})`);

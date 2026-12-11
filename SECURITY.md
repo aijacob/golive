@@ -5,7 +5,7 @@
 Please do not open a public issue. Email **aijacob@oldport.ae** with:
 
 - what you found and how to reproduce it,
-- the golive version (`npx golive-cli --version`) and your Node version,
+- the golive version (`npx github:aijacob/golive --version`) and your Node version,
 - whether you would like to be credited.
 
 You will get a reply within 5 working days. Fixes are released as a patch version and credited in the changelog unless you prefer otherwise.

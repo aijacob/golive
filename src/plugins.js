@@ -1,5 +1,5 @@
 // Plugins: any command that prints JSON findings can join the score.
-// Config: { "plugins": [{ "name": "preflight", "run": "npx -y preflight --json {url}", "category": "security" }] }
+// Config: { "plugins": [{ "name": "preflight", "run": "npx -y github:aijacob/preflight . --format json --fail-on none", "category": "security" }] }
 import { exec } from 'node:child_process';
 import { CATEGORIES } from './model.js';
 
@@ -53,7 +53,7 @@ export function normalize(data, name, category) {
       else status = 'fail';
     }
     return {
-      id: `${name}:${f.id || f.rule || f.code || i + 1}`,
+      id: `${name}:${f.id || f.rule || f.ruleId || f.code || i + 1}`,
       category,
       title: f.title || f.message || f.name || f.rule || 'finding',
       severity: sev,

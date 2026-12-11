@@ -51,10 +51,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: npx -y golive-cli watch https://acme.com --webhook "${{ secrets.SLACK_WEBHOOK_URL }}"
+      - run: npx -y github:aijacob/golive watch https://acme.com --webhook "${{ secrets.SLACK_WEBHOOK_URL }}"
 ```
 
-Commit the `.golive/` folder once (`npx golive-cli watch https://acme.com` locally) so the scheduled job has something to compare against, or let the first run create it with `actions/cache`.
+Commit the `.golive/` folder once (`npx github:aijacob/golive watch https://acme.com` locally) so the scheduled job has something to compare against, or let the first run create it with `actions/cache`.
 
 ## Inputs
 

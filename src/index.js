@@ -1,4 +1,4 @@
-// Programmatic API: import { scan } from 'golive-cli'
+// Programmatic API: npm i github:aijacob/golive, then import { scan } from 'golive-cli'
 export { scan, normalizeUrl, parseRobots } from './scan.js';
 export { VERSION } from './version.js';
 export { scoreResults, grade } from './score.js';

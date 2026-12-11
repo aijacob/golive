@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/golive-cli"><img alt="npm" src="https://img.shields.io/npm/v/golive-cli?color=C6F135&labelColor=0E1110"></a>
+  <a href="https://github.com/aijacob/golive/releases"><img alt="latest release" src="https://img.shields.io/github/v/release/aijacob/golive?color=C6F135&labelColor=0E1110"></a>
   <a href="https://github.com/aijacob/golive/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/aijacob/golive/ci.yml?label=tests&labelColor=0E1110"></a>
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-C6F135?labelColor=0E1110">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518.17-C6F135?labelColor=0E1110">
@@ -21,7 +21,7 @@
 </p>
 
 ```bash
-npx golive-cli yoursite.com
+npx github:aijacob/golive yoursite.com
 ```
 
 <p align="center">
@@ -42,13 +42,13 @@ Lighthouse tells you how fast the page is. golive tells you whether you should s
 ## Quick start
 
 ```bash
-npx golive-cli acme.com                 # a live site
-npx golive-cli ./dist                   # your build folder, before deploy
-npx golive-cli localhost:3000           # your dev server
-npx golive-cli acme.com --profile saas  # score against a launch profile
+npx github:aijacob/golive acme.com                 # a live site
+npx github:aijacob/golive ./dist                   # your build folder, before deploy
+npx github:aijacob/golive localhost:3000           # your dev server
+npx github:aijacob/golive acme.com --profile saas  # score against a launch profile
 ```
 
-Prefer a short command? `npm i -g golive-cli` installs it as `golive`, so every example below also works as `golive acme.com`.
+Prefer a short command? `npm i -g github:aijacob/golive` installs it as `golive`, so every example below also works as `golive acme.com`.
 
 | Verdict | Means |
 |---|---|
@@ -68,14 +68,14 @@ Prefer a short command? `npm i -g golive-cli` installs it as `golive`, so every 
 | **Reliability** | 10 | 200 OK, first response time, compression, broken internal links, soft 404s, alt text |
 | **Copy** | 5 | Lorem ipsum, TODO, `{{unrendered}}` templates, `undefined`, stale copyright year, stock AI phrases |
 
-Full list: [`docs/checks.md`](docs/checks.md) or `npx golive-cli checks`.
+Full list: [`docs/checks.md`](docs/checks.md) or `npx github:aijacob/golive checks`.
 
 ## Roast mode
 
 The same scan, delivered with heat. Every line points at a real finding.
 
 ```bash
-npx golive-cli roast acme.com
+npx github:aijacob/golive roast acme.com
 ```
 
 <p align="center"><img src="assets/screenshots/roast.png" alt="golive roast output" width="760"></p>
@@ -85,7 +85,7 @@ npx golive-cli roast acme.com
 Point it at your competitor. See who is more launch-ready, category by category, and what they have that you are missing.
 
 ```bash
-npx golive-cli vs yours.com theirs.com
+npx github:aijacob/golive vs yours.com theirs.com
 ```
 
 <p align="center"><img src="assets/screenshots/versus.png" alt="golive versus output" width="760"></p>
@@ -95,10 +95,10 @@ npx golive-cli vs yours.com theirs.com
 A 1200x630 card made for posting when you ship. Score, verdict and category bars, or the roast, or a head-to-head.
 
 ```bash
-npx golive-cli card acme.com            # SVG
-npx golive-cli card acme.com --png      # PNG, rendered with the Chrome or Edge you already have
-npx golive-cli card acme.com --roast
-npx golive-cli card acme.com --vs competitor.com
+npx github:aijacob/golive card acme.com            # SVG
+npx github:aijacob/golive card acme.com --png      # PNG, rendered with the Chrome or Edge you already have
+npx github:aijacob/golive card acme.com --roast
+npx github:aijacob/golive card acme.com --vs competitor.com
 ```
 
 <p align="center">
@@ -116,7 +116,7 @@ Cards embed their fonts (Space Grotesk and JetBrains Mono, both under the SIL Op
 robots.txt, sitemap.xml, llms.txt, security.txt, a web manifest, a 1200x630 OG image, a `<head>` snippet with every tag, a real 404 page, a privacy policy draft that names the trackers it actually found, and starter launch copy for Product Hunt, X, LinkedIn and Show HN.
 
 ```bash
-npx golive-cli kit acme.com --out launch-kit
+npx github:aijacob/golive kit acme.com --out launch-kit
 ```
 
 It never overwrites existing files unless you add `--force`, and `GOLIVE_KIT.md` inside says where each file goes.
@@ -128,8 +128,8 @@ It never overwrites existing files unless you add `--force`, and `GOLIVE_KIT.md`
 Writes `GOLIVE_FIXES.md`, most expensive problem first, with instructions written for an agent: smallest change, no invented legal text, and a "needs a human" list for things outside the repo (DNS, hosting, rotating keys).
 
 ```bash
-npx golive-cli fix ./dist             # writes GOLIVE_FIXES.md
-npx golive-cli fix ./dist --claude    # opens Claude Code with the plan; you approve every edit
+npx github:aijacob/golive fix ./dist             # writes GOLIVE_FIXES.md
+npx github:aijacob/golive fix ./dist --claude    # opens Claude Code with the plan; you approve every edit
 ```
 
 ## Keep it fixed
@@ -146,14 +146,14 @@ Comments the go / no-go on every pull request and can fail the build below a sco
     min-score: 80
 ```
 
-Run `npx golive-cli init` to write a ready workflow (pull requests, pushes to main and a daily scheduled scan) plus a `golive.config.json`. More in [`docs/github-action.md`](docs/github-action.md).
+Run `npx github:aijacob/golive init` to write a ready workflow (pull requests, pushes to main and a daily scheduled scan) plus a `golive.config.json`. More in [`docs/github-action.md`](docs/github-action.md).
 
 ### Watch for regressions
 
 The first run saves a baseline. Every run after that shows what broke and what got fixed, exits 1 on a regression, and can post to Slack or Discord.
 
 ```bash
-npx golive-cli watch acme.com --webhook "$SLACK_WEBHOOK_URL"
+npx github:aijacob/golive watch acme.com --webhook "$SLACK_WEBHOOK_URL"
 ```
 
 <p align="center"><img src="assets/screenshots/watch.png" alt="golive watch catching three regressions" width="760"></p>
@@ -163,7 +163,7 @@ npx golive-cli watch acme.com --webhook "$SLACK_WEBHOOK_URL"
 `golive gate` is a [Claude Code Stop hook](docs/claude-code.md). While your local site is NO-GO, Claude gets the list and keeps working instead of announcing it is finished. It never loops and never blocks when the dev server is not running.
 
 ```bash
-npx golive-cli init --hook   # adds the hook to .claude/settings.json
+npx github:aijacob/golive init --hook   # adds the hook to .claude/settings.json
 ```
 
 ### MCP server
@@ -171,14 +171,14 @@ npx golive-cli init --hook   # adds the hook to .claude/settings.json
 Let Claude Code, Claude Desktop, Cursor or any MCP client check launch readiness while it builds. Tools: `golive_scan`, `golive_fix_plan`, `golive_compare`, `golive_roast`.
 
 ```bash
-claude mcp add golive -- npx -y golive-cli mcp
+claude mcp add golive -- npx -y github:aijacob/golive mcp
 ```
 
 ## Badge
 
 ```bash
-npx golive-cli badge acme.com            # golive-badge.svg
-npx golive-cli badge acme.com --shields  # shields.io endpoint JSON
+npx github:aijacob/golive badge acme.com            # golive-badge.svg
+npx github:aijacob/golive badge acme.com --shields  # shields.io endpoint JSON
 ```
 
 <img src="https://img.shields.io/badge/golive-97%20A%2B-C6F135?labelColor=0E1110" alt="golive 97 A+">
@@ -202,12 +202,14 @@ Any command that prints JSON findings joins the score. Point golive at your secu
   "url": "https://acme.com",
   "profile": "saas",
   "plugins": [
-    { "name": "preflight", "run": "npx -y preflight --json {target}", "category": "security" },
-    { "name": "citable",   "run": "npx -y citable --json {url}",      "category": "discover" },
-    { "name": "unbot",     "run": "npx -y unbot --json ./src",        "category": "copy" }
+    { "name": "preflight", "run": "npx -y github:aijacob/preflight . --format json --fail-on none", "category": "security" },
+    { "name": "citable",   "run": "python3 citable.py audit {url} --format json",                    "category": "discover" },
+    { "name": "unbot",     "run": "python3 unbot.py audit ./src --format json",                      "category": "copy" }
   ]
 }
 ```
+
+preflight runs straight from GitHub. citable and unbot are single Python files: download [`citable.py`](https://raw.githubusercontent.com/aijacob/citable/main/skills/citable/scripts/citable.py) and [`unbot.py`](https://raw.githubusercontent.com/aijacob/unbot/main/skills/unbot/scripts/unbot.py) into your project first.
 
 golive understands `{ "findings": [...] }`, `{ "checks": [...] }`, `{ "issues": [...] }`, plain arrays and `{ "score": 0-100 }`. The contract and examples are in [`docs/plugins.md`](docs/plugins.md).
 
@@ -233,6 +235,10 @@ Useful options: `--profile`, `--min-score <n>` (exit 1 below), `--strict` (exit 
 Exit codes: `0` scanned, `1` below `--min-score`, NO-GO with `--strict`, or a `watch` regression, `2` the site could not be scanned, `64` a mistake in the command.
 
 ## Use it from code
+
+```bash
+npm i github:aijacob/golive
+```
 
 ```js
 import { scan } from 'golive-cli';
