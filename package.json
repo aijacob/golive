@@ -14,7 +14,8 @@
     "src",
     "action.yml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test",
@@ -54,7 +55,7 @@
     "name": "Athul Iyju Jacob",
     "url": "https://athuliyjujacob.com"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/aijacob/golive#readme",
   "repository": {
     "type": "git",

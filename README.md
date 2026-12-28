@@ -17,7 +17,7 @@
   <a href="https://github.com/aijacob/golive/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/aijacob/golive/ci.yml?label=tests&labelColor=0E1110"></a>
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-C6F135?labelColor=0E1110">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518.17-C6F135?labelColor=0E1110">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-C6F135?labelColor=0E1110"></a>
+  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-C6F135?labelColor=0E1110"></a>
 </p>
 
 ```bash
@@ -344,4 +344,10 @@ Built by [Athul Iyju Jacob](https://athuliyjujacob.com).
 
 ## License
 
-[MIT](LICENSE)
+[Apache 2.0](LICENSE)
+
+**Using golive in your own project?** If you share it or something built on it, keep the [NOTICE](https://github.com/aijacob/golive/blob/main/NOTICE) file with it, as the license asks. A visible credit is optional and always welcome:
+
+```md
+[![Made with golive](https://img.shields.io/badge/made_with-golive-C6F135)](https://github.com/aijacob/golive)
+```
